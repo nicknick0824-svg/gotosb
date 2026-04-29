@@ -1,0 +1,256 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  #game { font-family: 'Nanum Gothic', sans-serif; max-width: 600px; margin: 0 auto; padding: 1.5rem 1rem 2rem; }
+  #title-screen, #scene { display: flex; flex-direction: column; align-items: center; }
+  .game-title { font-family: 'Jua', sans-serif; font-size: 26px; color: var(--color-text-primary); text-align: center; margin-bottom: 0.5rem; line-height: 1.4; }
+  .subtitle { font-size: 14px; color: var(--color-text-secondary); margin-bottom: 2rem; text-align: center; line-height: 1.7; }
+  .character-box { width: 120px; height: 120px; border-radius: 50%; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); display: flex; align-items: center; justify-content: center; margin-bottom: 1.5rem; }
+  .character-emoji { font-size: 60px; animation: bounce 1.5s ease-in-out infinite; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .scene-box { width: 100%; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; }
+  .scene-box.danger { border-color: var(--color-border-danger); animation: shake 0.4s ease; }
+  .location-tag { font-size: 11px; font-weight: 500; color: var(--color-text-info); background: var(--color-background-info); border-radius: var(--border-radius-md); padding: 3px 10px; display: inline-block; margin-bottom: 0.75rem; }
+  .location-tag.danger { color: var(--color-text-danger); background: var(--color-background-danger); }
+  .scene-emoji { font-size: 48px; text-align: center; display: block; margin-bottom: 0.75rem; }
+  .scene-text { font-size: 15px; color: var(--color-text-primary); line-height: 1.8; white-space: pre-line; }
+  .damage-text { font-family: 'Jua', sans-serif; font-size: 13px; color: var(--color-text-danger); background: var(--color-background-danger); border-radius: var(--border-radius-md); padding: 6px 12px; margin-top: 10px; display: inline-block; }
+  .choices { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+  .choice-btn { width: 100%; background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 0.9rem 1.25rem; font-family: 'Nanum Gothic', sans-serif; font-size: 14px; color: var(--color-text-primary); text-align: left; cursor: pointer; transition: background 0.15s; line-height: 1.5; }
+  .choice-btn:hover { background: var(--color-background-secondary); border-color: var(--color-border-primary); }
+  .choice-btn:active { transform: scale(0.98); }
+  .hp-bar-wrap { width: 100%; margin-bottom: 1.25rem; }
+  .hp-label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .hp-bar { width: 100%; height: 8px; background: var(--color-background-secondary); border-radius: 4px; overflow: hidden; }
+  .hp-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease, background 0.4s ease; }
+  .progress-bar { width: 100%; height: 4px; background: var(--color-background-secondary); border-radius: 2px; margin-bottom: 1rem; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--color-text-info); border-radius: 2px; transition: width 0.4s ease; }
+  .start-btn { font-family: 'Jua', sans-serif; font-size: 18px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-lg); padding: 0.9rem 2.5rem; cursor: pointer; color: var(--color-text-primary); transition: background 0.15s; }
+  .start-btn:hover { background: var(--color-background-secondary); }
+  .ending-box { width: 100%; background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.5rem; text-align: center; margin-bottom: 1.25rem; }
+  .ending-title { font-family: 'Jua', sans-serif; font-size: 22px; color: var(--color-text-primary); margin-bottom: 0.75rem; }
+  .ending-text { font-size: 14px; color: var(--color-text-secondary); line-height: 1.8; white-space: pre-line; }
+  .restart-btn { font-family: 'Jua', sans-serif; font-size: 16px; background: var(--color-background-primary); border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 0.75rem 2rem; cursor: pointer; color: var(--color-text-primary); transition: background 0.15s; }
+  .restart-btn:hover { background: var(--color-background-secondary); }
+  .ko-box { width: 100%; background: var(--color-background-danger); border: 0.5px solid var(--color-border-danger); border-radius: var(--border-radius-lg); padding: 1.5rem; text-align: center; margin-bottom: 1.25rem; }
+  .ko-title { font-family: 'Jua', sans-serif; font-size: 24px; color: var(--color-text-danger); margin-bottom: 0.5rem; }
+  .ko-text { font-size: 14px; color: var(--color-text-secondary); line-height: 1.8; white-space: pre-line; }
+</style>
+
+<div id="game">
+  <div id="title-screen">
+    <div class="character-box"><span class="character-emoji">👩‍🏫</span></div>
+    <div class="game-title">연이 선생님의 대탈출</div>
+    <div class="subtitle">JI학교를 탈출해 SB스쿨로 달아나는 여정<br>정신력이 0이 되면 탈출 실패!</div>
+    <button class="start-btn" onclick="startGame()">탈출 시작!</button>
+  </div>
+  <div id="scene" style="display:none;"></div>
+</div>
+
+<script>
+let hp = 100;
+
+const stories = {
+  start: {
+    location: "JI학교 교무실", emoji: "😤", danger: false,
+    text: "오늘이다.\n\n연이 선생님은 조용히 결심했다.\n\n'나 오늘 SB스쿨로 간다.'\n\n가방을 챙기고 슬금슬금 일어섰다.\n교무실 문까지 딱 3미터.\n\n어떻게 빠져나갈까?",
+    choices: [
+      { text: "아무렇지 않은 척 자연스럽게 걸어나간다", next: "corridor_calm" },
+      { text: "화장실 간다고 하고 그대로 튄다", next: "toilet_escape" },
+      { text: "뒷문으로 몰래 빠져나간다", next: "backdoor" },
+    ]
+  },
+
+  corridor_calm: {
+    location: "JI학교 복도", emoji: "🚶‍♀️", danger: true, dmg: 20,
+    dmgText: "교감 레이더 포착! 정신력 -20",
+    text: "연이 선생님이 아무렇지 않은 척 복도를 걷는데—\n\n'연 선생님!'\n\n교감이었다.\n\n'어디 가세요? 오늘 3시에 학부모 상담 있는 거 알죠?\n그리고 저번에 제출하신 가정통신문 양식이 좀—\n제가 보기엔 폰트가 맞지 않아서요. 원래 우리 학교는—'\n\n연이 선생님의 다리가 굳어갔다.",
+    choices: [
+      { text: "'네 알겠습니다!' 하고 걸음을 빠르게 한다", next: "front_gate" },
+      { text: "폰트 이야기를 끝까지 듣는다", next: "vice_trap" },
+    ]
+  },
+
+  toilet_escape: {
+    location: "복도", emoji: "🚽", danger: false,
+    text: "'저 화장실 좀요~'\n\n동료 선생님들이 고개를 끄덕였다.\n\n연이 선생님은 화장실 방향으로 걷다가\n복도 끝에서 방향을 틀었다.\n\n'지금이야!'\n\n계단을 내려가 1층으로!",
+    choices: [
+      { text: "1층 현관으로 직진한다", next: "front_gate" },
+      { text: "혹시 몰라 뒷문 쪽으로 돌아간다", next: "backdoor" },
+    ]
+  },
+
+  backdoor: {
+    location: "JI학교 뒷문", emoji: "🚪", danger: true, dmg: 25,
+    dmgText: "학부모 민원 기습! 정신력 -25",
+    text: "뒷문 쪽으로 돌아가는데\n학부모 한 명이 딱 서 있었다.\n\n'아 연 선생님! 잘 됐다. 저 우리 애 수학 성적 때문에\n드릴 말씀이 있었는데요. 우리 애가 원래는 잘 하거든요?\n근데 요즘 학교에서 뭔가 의욕이 없어 보여서요.\n제 생각엔 선생님이—'",
+    choices: [
+      { text: "'죄송한데 급한 일이 있어서요!' 하고 튄다", next: "front_gate" },
+      { text: "민원을 끝까지 듣는다", next: "parent_trap" },
+    ]
+  },
+
+  vice_trap: {
+    location: "복도 (10분째)", emoji: "😶", danger: true, dmg: 20,
+    dmgText: "폰트 강의 2연속 - 정신력 -20",
+    text: "교감: '맑은고딕이랑 나눔고딕이 섞여 있으면 안 되거든요.\n공문서는 통일성이 생명이에요. 제가 처음 발령받았을 때\n선배 선생님한테 혼났던 게—'\n\n연이 선생님의 눈이 서서히 풀렸다.\n\n교감: '듣고 계세요?'\n연이: '...네.'",
+    choices: [
+      { text: "틈을 타서 '화장실이요!' 하고 도망친다", next: "front_gate" },
+    ]
+  },
+
+  parent_trap: {
+    location: "뒷문 앞 (15분째)", emoji: "😮‍💨", danger: true, dmg: 25,
+    dmgText: "민원 풀코스 - 정신력 -25",
+    text: "학부모: '그러니까 수학보다 사실 국어가 더 문제인 것 같기도 하고요.\n받아쓰기를 집에서 연습을 시키는데 잘 안 되더라고요.\n선생님은 어떻게 생각하세요? 그리고 급식도 좀—'\n\n뒷문이 점점 멀어지는 것 같았다.",
+    choices: [
+      { text: "'다음에 꼭 말씀 나눠요!' 하고 뛴다", next: "front_gate" },
+    ]
+  },
+
+  front_gate: {
+    location: "JI학교 정문 앞", emoji: "🏃‍♀️", danger: false,
+    text: "드디어 1층 현관!\n\n정문이 보인다!\n\n보안관 님이 자리를 비운 틈이었다.\n\n'지금이야!!!'\n\n연이 선생님은 전력질주했다.",
+    choices: [
+      { text: "정문을 향해 냅다 달린다!", next: "gate_escape" },
+    ]
+  },
+
+  gate_escape: {
+    location: "정문 통과 직전", emoji: "😱", danger: true, dmg: 15,
+    dmgText: "교장 목격! 정신력 -15",
+    text: "거의 다 왔다!\n\n그런데 2층 창문에서 교장이 내려다보고 있었다.\n\n눈이 마주쳤다.\n\n교장: '연 선생님?'\n\n연이: (멈추지 않음)\n\n교장: '연 선생님!!!'",
+    choices: [
+      { text: "못 들은 척 그냥 뛴다", next: "outside" },
+      { text: "손을 흔들고 뛴다", next: "outside" },
+    ]
+  },
+
+  outside: {
+    location: "JI학교 밖!", emoji: "🌤️", danger: false,
+    text: "나왔다!!!!\n\n바깥 공기가 폐 속으로 쏟아졌다.\n\n연이 선생님은 멈추지 않고 계속 달렸다.\n뒤에서 무슨 소리가 들리는 것 같았지만\n돌아보지 않았다.\n\n저 멀리 SB스쿨 방향 표지판이 보였다.",
+    choices: [
+      { text: "표지판을 따라 달린다!", next: "chase" },
+    ]
+  },
+
+  chase: {
+    location: "골목길", emoji: "👣", danger: true, dmg: 20,
+    dmgText: "아이들 추격대 출동! 정신력 -20",
+    text: "골목을 꺾는데 뒤에서 발소리가 들렸다.\n\n돌아보니 JI학교 아이들 여섯 명이\n연이 선생님을 쫓아오고 있었다.\n\n'선생님 어디 가요!!!'\n'우리 두고 어딜!!!'\n\n선두에 선 아이가 연이 선생님 가방을 잡았다.\n\n'못 가요!'",
+    choices: [
+      { text: "가방을 놓고 달린다", next: "almost" },
+      { text: "가방을 사수하며 온 힘으로 달린다", next: "almost_hard" },
+    ]
+  },
+
+  almost: {
+    location: "SB스쿨 근처", emoji: "🎯", danger: false,
+    text: "가방을 놓고 달렸다.\n\n아이들이 가방을 두고 멈칫하는 틈에\n연이 선생님은 멀리 달아났다.\n\n저기—\n\nSB스쿨 간판이 보인다!\n\n'거의 다 왔어!!!'",
+    choices: [
+      { text: "마지막 힘을 쥐어짜 달린다!", next: "arrive" },
+    ]
+  },
+
+  almost_hard: {
+    location: "SB스쿨 근처", emoji: "💪", danger: true, dmg: 15,
+    dmgText: "가방 줄다리기 체력 소모 - 정신력 -15",
+    text: "가방을 사수했다!\n\n하지만 아이 두 명이 여전히 달라붙어 있었다.\n연이 선생님은 있는 힘껏 달렸다.\n\n한 명이 떨어졌다.\n또 한 명이 떨어졌다.\n\n저기— SB스쿨 간판!\n\n'다 왔다!!!'",
+    choices: [
+      { text: "마지막 힘을 쥐어짜 달린다!", next: "arrive" },
+    ]
+  },
+
+  arrive: {
+    location: "SB스쿨", emoji: "🏫",
+    text: "SB스쿨 정문 앞에 섰다.\n\n연이 선생님은 숨을 헐떡이며 뒤를 돌아봤다.\n\n아무도 없었다.\n\n해냈다.\n\n정문이 조용히 열려 있었다.\n연이 선생님은 안으로 걸어 들어갔다.",
+    ending: true,
+    endingTitle: "🎉 탈출 성공!",
+    endingText: "교감의 폰트 강의도\n학부모 민원 풀코스도\n아이들 추격대도\n교장의 목격도\n\n모두 뚫었다.\n\n연이 선생님, 어서오세요. SB스쿨에.",
+    choices: []
+  }
+};
+
+const progressMap = {
+  start:5, corridor_calm:15, toilet_escape:15, backdoor:15,
+  vice_trap:20, parent_trap:20, front_gate:35, gate_escape:50,
+  outside:65, chase:75, almost:85, almost_hard:85, arrive:100
+};
+
+function getHpColor(h) {
+  if (h > 60) return 'var(--color-text-success)';
+  if (h > 30) return 'var(--color-text-warning)';
+  return 'var(--color-text-danger)';
+}
+
+function startGame() {
+  hp = 100;
+  document.getElementById('title-screen').style.display = 'none';
+  document.getElementById('scene').style.display = 'flex';
+  showScene('start');
+}
+
+function showScene(id) {
+  if (hp <= 0) { showKO(); return; }
+  const s = stories[id];
+  const sceneEl = document.getElementById('scene');
+  const prog = progressMap[id] || 5;
+
+  if (s.danger && s.dmg) hp = Math.max(0, hp - s.dmg);
+  if (hp <= 0) { showKO(); return; }
+
+  let dmgHtml = s.danger && s.dmg ? `<div class="damage-text">💥 ${s.dmgText}</div>` : '';
+
+  let html = `
+    <div class="progress-bar"><div class="progress-fill" style="width:${prog}%"></div></div>
+    <div class="hp-bar-wrap">
+      <div class="hp-label"><span>연이 선생님 정신력</span><span>${hp}/100</span></div>
+      <div class="hp-bar"><div class="hp-fill" style="width:${hp}%; background:${getHpColor(hp)};"></div></div>
+    </div>
+  `;
+
+  if (s.ending) {
+    html += `
+      <div class="ending-box">
+        <span style="font-size:56px;display:block;margin-bottom:0.75rem;">${s.emoji}</span>
+        <div class="ending-title">${s.endingTitle}</div>
+        <div class="ending-text">${s.endingText}\n\n남은 정신력: ${hp}/100</div>
+      </div>
+      <button class="restart-btn" onclick="restartGame()">다시 탈출하기</button>
+    `;
+  } else {
+    html += `
+      <div class="scene-box ${s.danger ? 'danger' : ''}">
+        <span class="location-tag ${s.danger ? 'danger' : ''}">${s.location}</span>
+        <span class="scene-emoji">${s.emoji}</span>
+        <div class="scene-text">${s.text}</div>
+        ${dmgHtml}
+      </div>
+      <div class="choices">
+        ${s.choices.map(c => `<button class="choice-btn" onclick="showScene('${c.next}')">${c.text}</button>`).join('')}
+      </div>
+    `;
+  }
+
+  sceneEl.innerHTML = html;
+  sceneEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showKO() {
+  document.getElementById('scene').innerHTML = `
+    <div class="ko-box">
+      <div class="ko-title">💀 탈출 실패...</div>
+      <div class="ko-text">연이 선생님의 정신력이 바닥났다.\n\n교감 폰트 강의, 학부모 민원, 아이들 추격대...\n\nJI학교를 벗어날 수 없었다.</div>
+    </div>
+    <button class="restart-btn" onclick="restartGame()">다시 도전!</button>
+  `;
+}
+
+function restartGame() {
+  hp = 100;
+  document.getElementById('scene').style.display = 'none';
+  document.getElementById('title-screen').style.display = 'flex';
+}
+</script>
